@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIB3 — IA que trabaja de verdad</title>
+<meta name="description" content="Agencia de automatización con IA para pymes en San Juan, Argentina. Agentes autónomos y software que automatizan procesos reales de tu negocio.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="VIB3 — IA que trabaja de verdad">
+<meta property="og:description" content="Automatizamos lo que te come el tiempo. Agentes de IA para pymes argentinas.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{night:'#0D0D0D','blue-deep':'#1A1F5E',violet:'#5B2D8E',accent:'#9B5DE5',frost:'#F4F4FF',muted:'#888780',green:'#2ECC71'},fontFamily:{display:['Syne','sans-serif'],body:['Space Grotesk','sans-serif'],mono:['JetBrains Mono','monospace']}}}}</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Space Grotesk',sans-serif;background:#0D0D0D;color:#F4F4FF;overflow-x:hidden}
+canvas#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.5}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:0.025;background-image:url('assets/noise.svg');background-size:200px}
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0.12;background-image:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(155,93,229,0.03) 3px,rgba(155,93,229,0.03) 4px)}
+.glass{background:rgba(13,13,13,0.75);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.section{border-top:1px solid rgba(155,93,229,0.06)}
+.reveal{opacity:0;transform:translateY(24px);transition:all .6s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.gradient-text{background:linear-gradient(135deg,#d8b4fe,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.shimmer{background:linear-gradient(110deg,transparent 20%,rgba(232,212,255,0.25) 35%,rgba(214,180,255,0.35) 50%,transparent 65%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 5s ease-in-out infinite}
+@keyframes shimmer{0%{background-position:200% 0}30%{background-position:-200% 0}100%{background-position:-200% 0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(155,93,229,0.2)}50%{box-shadow:0 0 40px rgba(155,93,229,0.4)}}
+.cta-primary{background:#9B5DE5;transition:all .35s ease}
+.cta-primary:hover{box-shadow:0 0 32px rgba(155,93,229,0.4),0 0 64px rgba(155,93,229,0.15);transform:translateY(-1px)}
+.cta-ghost{border:1px solid rgba(155,93,229,0.2);transition:all .35s ease}
+.cta-ghost:hover{border-color:rgba(155,93,229,0.5);background:rgba(155,93,229,0.06)}
+.badge{background:rgba(155,93,229,0.08);border:1px solid rgba(155,93,229,0.15);padding:6px 14px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#9B5DE5;display:inline-flex;align-items:center;gap:8px}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:#9B5DE5;animation:pulse-dot 2s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero-bg{background:#0D0D0D;background-image:radial-gradient(ellipse at 85% 15%,rgba(91,45,142,0.2) 0%,transparent 60%),radial-gradient(ellipse at 15% 85%,rgba(26,31,94,0.25) 0%,transparent 55%)}
+.card{border:1px solid rgba(155,93,229,0.06);background:rgba(255,255,255,0.015);border-radius:16px;padding:28px;transition:all .35s ease}
+.card:hover{border-color:rgba(155,93,229,0.15);background:rgba(155,93,229,0.03);transform:translateY(-2px)}
+.service-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,rgba(155,93,229,0.1),rgba(26,31,94,0.2));border:1px solid rgba(155,93,229,0.08);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.grid-line{background-image:linear-gradient(rgba(155,93,229,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(155,93,229,0.03) 1px,transparent 1px);background-size:48px 48px}
+::selection{background:rgba(155,93,229,0.3);color:#F4F4FF}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="scanlines"></div>
+<canvas id="particles"></canvas>
+
+<!-- NAV -->
+<nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-[rgba(155,93,229,0.08)]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16 md:h-20">
+      <a href="/" class="flex items-center gap-2">
+        <svg width="38" height="38" viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="10" fill="#1A1F5E"/><path d="M6 24 Q10 11 14 24 Q18 37 22 24 Q26 11 30 24 Q34 37 38 24" stroke="#9B5DE5" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="34" y="13" width="7" height="2.5" rx="1.2" fill="#F4F4FF" opacity="0.9"/><rect x="32" y="18.5" width="9" height="2.5" rx="1.2" fill="#9B5DE5"/><rect x="35" y="24" width="5" height="2.5" rx="1.2" fill="#F4F4FF" opacity="0.45"/><text x="33" y="41" font-family="Syne,sans-serif" font-weight="800" font-size="13" fill="#F4F4FF">3</text></svg>
+        <span style="font-family:Syne,sans-serif;font-weight:800;font-size:18px">VIB<span style="color:#9B5DE5">3</span></span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#servicios" class="text-sm text-[#888780] hover:text-[#F4F4FF] transition-colors">Servicios</a>
+        <a href="#casos" class="text-sm text-[#888780] hover:text-[#F4F4FF] transition-colors">Casos</a>
+        <a href="#nosotros" class="text-sm text-[#888780] hover:text-[#F4F4FF] transition-colors">Nosotros</a>
+      </div>
+      <a href="#contacto" class="cta-primary px-5 py-2.5 rounded-full text-sm font-medium text-white hidden md:inline-flex">Hablemos →</a>
+      <button id="menu-btn" class="md:hidden p-2 rounded-lg hover:bg-white/5 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="hidden md:hidden border-t border-[rgba(155,93,229,0.06)]">
+    <div class="px-4 py-4 space-y-2">
+      <a href="#servicios" class="block text-sm text-[#888780] hover:text-[#F4F4FF] py-2">Servicios</a>
+      <a href="#casos" class="block text-sm text-[#888780] hover:text-[#F4F4FF] py-2">Casos</a>
+      <a href="#nosotros" class="block text-sm text-[#888780] hover:text-[#F4F4FF] py-2">Nosotros</a>
+      <a href="#contacto" class="block text-center cta-primary px-5 py-2.5 rounded-full text-sm font-medium text-white mt-3">Hablemos →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="min-h-screen flex items-center hero-bg relative overflow-hidden pt-20" style="min-height:100dvh;padding-top:96px">
+  <div class="absolute inset-0 grid-line"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 lg:py-14 relative z-10 w-full">
+    <div class="grid lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
+      <!-- LEFT: Text -->
+      <div class="max-w-3xl">
+        <div class="badge mb-3 sm:mb-4 reveal">Agencia de IA · San Juan, Argentina</div>
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-6xl leading-[1.1] tracking-[-0.03em] mb-4 reveal">
+          Automatizamos <br>lo que <span style="color:#d8b4fe;text-shadow:0 0 40px rgba(216,180,254,0.3)">te come</span><br>el tiempo.
+        </h1>
+        <p class="text-sm sm:text-base text-[#888780] leading-relaxed max-w-xl mb-4 sm:mb-6 reveal" style="transition-delay:0.1s">
+          Somos VIB3 y creamos agentes de IA para pymes que no tienen presupuesto de corporación pero sí tienen problemas reales que resolver.
+        </p>
+        <div class="flex flex-wrap gap-3 sm:gap-4 items-center reveal" style="transition-delay:0.2s">
+          <a href="#contacto" class="cta-primary px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium">Hablemos →</a>
+          <a href="#casos" class="cta-ghost px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full text-xs sm:text-sm font-medium text-[#888780]">Ver casos ↓</a>
+        </div>
+      </div>
+      <!-- RIGHT: Terminal -->
+      <div class="reveal self-end" style="transition-delay:0.2s">
+        <div class="card relative overflow-hidden" style="border-color:rgba(155,93,229,0.12);background:rgba(13,13,13,0.6);padding:0">
+          <div class="flex items-center gap-1.5 px-3 sm:px-4 pt-1.5 pb-1 border-b border-[rgba(155,93,229,0.06)]">
+            <span class="w-2 h-2.5 rounded-full bg-[#FF5F56]"></span>
+            <span class="w-2 h-2.5 rounded-full bg-[#FFBD2E]"></span>
+            <span class="w-2 h-2.5 rounded-full bg-[#27C93F]"></span>
+            <span class="text-[10px] sm:text-xs text-[#888780] ml-2 font-mono">VIB3 Bot — demo</span>
+          </div>
+          <div class="px-2 sm:px-3 pt-1 sm:pt-2 pb-1.5 sm:pb-2.5 font-mono text-[10px] sm:text-xs leading-snug" id="demo-terminal">
+            <div class="text-[#888780]">$ <span class="text-[#9B5DE5]">vib3</span> process --file comprobante.pdf</div>
+            <div class="text-[#888780] opacity-0 line" data-delay="1">⏳ Analizando documento...</div>
+            <div class="text-[#888780] opacity-0 line" data-delay="2.5">📄 Formato: PDF detectado</div>
+            <div class="text-[#888780] opacity-0 line" data-delay="4">🔍 OCR: modo imágenes activado</div>
+            <div class="text-[#9B5DE5] opacity-0 line" data-delay="5.5">⟳ Extrayendo datos...</div>
+            <div class="text-[#888780] opacity-0 line" data-delay="7">├─ Número: <span class="text-[#F4F4FF]">001-00012345</span></div>
+            <div class="text-[#888780] opacity-0 line" data-delay="7.5">├─ Motivo: <span class="text-[#F4F4FF]">Servicios profesionales</span></div>
+            <div class="text-[#888780] opacity-0 line" data-delay="8">├─ Pagador: <span class="text-[#F4F4FF]">Estudio Contable Pérez</span></div>
+            <div class="text-[#888780] opacity-0 line" data-delay="8.5">└─ Importe: <span class="text-[#2ECC71]">$ 124.500,00</span></div>
+            <div class="text-[#2ECC71] opacity-0 line" data-delay="10">✅ Comprobante procesado y cargado en el sistema.</div>
+            <div class="text-[#888780] opacity-0 line" data-delay="11">$ <span class="animate-pulse inline-block w-1.5 h-3 bg-[#9B5DE5] align-middle ml-0.5"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><!-- STATS DIVIDER -->
+<section class="section py-20 lg:py-24 relative overflow-hidden">
+  <div class="absolute inset-0" style="background:linear-gradient(180deg,transparent 0%,rgba(155,93,229,0.03) 30%,rgba(155,93,229,0.03) 70%,transparent 100%);pointer-events:none"></div>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-0">
+      <div class="text-center py-8 sm:py-10 px-4 relative reveal border-b sm:border-b-0 border-[rgba(155,93,229,0.06)]">
+        <div class="hidden sm:block absolute right-0 top-4 bottom-4 w-px bg-gradient-to-b from-transparent via-[rgba(155,93,229,0.2)] to-transparent"></div>
+        <div>⏱️</div>
+        <div class="font-display font-extrabold text-4xl sm:text-5xl lg:text-7xl leading-none text-[#F4F4FF]">500<span class="text-[#9B5DE5]">+</span></div>
+        <div class="flex items-center gap-2 justify-center mt-2 sm:mt-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2ECC71]"></span>
+          <p class="text-xs sm:text-sm text-[#888780] tracking-wide">horas ahorradas</p>
+        </div>
+        <p class="text-[10px] sm:text-xs text-[#5B2D8E] mt-1 font-medium tracking-wider uppercase">en procesos manuales</p>
+      </div>
+      <div class="text-center py-8 sm:py-10 px-4 relative reveal border-b sm:border-b-0 border-[rgba(155,93,229,0.06)]" style="transition-delay:0.1s">
+        <div class="hidden sm:block absolute right-0 top-4 bottom-4 w-px bg-gradient-to-b from-transparent via-[rgba(155,93,229,0.2)] to-transparent"></div>
+        <div>📉</div>
+        <div class="font-display font-extrabold text-4xl sm:text-5xl lg:text-7xl leading-none text-[#F4F4FF]">97<span class="text-[#9B5DE5]">%</span></div>
+        <div class="flex items-center gap-2 justify-center mt-2 sm:mt-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2ECC71]"></span>
+          <p class="text-xs sm:text-sm text-[#888780] tracking-wide">menos errores</p>
+        </div>
+        <p class="text-[10px] sm:text-xs text-[#5B2D8E] mt-1 font-medium tracking-wider uppercase">vs carga manual</p>
+      </div>
+      <div class="text-center py-8 sm:py-10 px-4 reveal" style="transition-delay:0.2s">
+        <div>⚡</div>
+        <div class="font-display font-extrabold text-4xl sm:text-5xl lg:text-7xl leading-none text-[#F4F4FF]">24<span class="text-[#9B5DE5]">/7</span></div>
+        <div class="flex items-center gap-2 justify-center mt-2 sm:mt-3">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2ECC71]"></span>
+          <p class="text-xs sm:text-sm text-[#888780] tracking-wide">sin parar</p>
+        </div>
+        <p class="text-[10px] sm:text-xs text-[#5B2D8E] mt-1 font-medium tracking-wider uppercase">automatización continua</p>
+      </div>
+      
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICIOS -->
+<section id="servicios" class="section py-16 sm:py-24 lg:py-32">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <p class="text-[#9B5DE5] text-xs font-semibold tracking-[0.14em] uppercase mb-4">Servicios</p>
+      <h2 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight">Lo que hacemos</h2>
+      <p class="text-[#888780] mt-4 max-w-lg mx-auto">Automatizamos procesos para que tu equipo se enfoque en lo que importa.</p>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card reveal">
+        <div class="service-icon mb-4">🤖</div>
+        <h3 class="font-display font-bold text-lg mb-2">Agentes autónomos</h3>
+        <p class="text-sm text-[#888780] leading-relaxed">Creamos agentes de IA que hacen el trabajo repetitivo por tu equipo. Sin supervision constante.</p>
+      </div>
+      <div class="card reveal" style="transition-delay:0.1s">
+        <div class="service-icon mb-4">⚡</div>
+        <h3 class="font-display font-bold text-lg mb-2">Automatización de procesos</h3>
+        <p class="text-sm text-[#888780] leading-relaxed">Conectamos herramientas, eliminamos tareas manuales y hacemos que tu negocio fluya solo.</p>
+      </div>
+      <div class="card reveal" style="transition-delay:0.2s">
+        <div class="service-icon mb-4">🛠️</div>
+        <h3 class="font-display font-bold text-lg mb-2">Software liviano</h3>
+        <p class="text-sm text-[#888780] leading-relaxed">Aplicaciones a medida para pymes, sin bloat ni suscripciones eternas. Resolvemos el problema, no lo agrandamos.</p>
+      </div>
+      
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASOS -->
+<section id="casos" class="section py-16 sm:py-24 lg:py-32">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16 reveal">
+      <p class="text-[#9B5DE5] text-xs font-semibold tracking-[0.14em] uppercase mb-4">Casos de uso</p>
+      <h2 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight">IA que trabaja</h2>
+      <p class="text-[#888780] mt-4 max-w-lg mx-auto">Problemas reales que resolvemos todos los días.</p>
+    </div>
+    <div class="space-y-4 max-w-3xl mx-auto">
+      <div class="card flex items-start gap-4 reveal">
+        <span class="text-2xl shrink-0 mt-1">📊</span>
+        <div><h3 class="font-display font-bold text-base mb-1">Estudios contables</h3><p class="text-sm text-[#888780]">Automatizamos la conciliación bancaria y la carga de facturas. Tu contador deja de copiar y pega y empieza a analizar.</p></div>
+      </div>
+      <div class="card flex items-start gap-4 reveal" style="transition-delay:0.1s">
+        <span class="text-2xl shrink-0 mt-1">🏪</span>
+        <div><h3 class="font-display font-bold text-base mb-1">Retail y comercios</h3><p class="text-sm text-[#888780]">Sincronizamos stock entre locales, generamos pedidos automáticos y centralizamos ventas de múltiples canales.</p></div>
+      </div>
+      <div class="card flex items-start gap-4 reveal" style="transition-delay:0.2s">
+        <span class="text-2xl shrink-0 mt-1">📋</span>
+        <div><h3 class="font-display font-bold text-base mb-1">Empresas unipersonales</h3><p class="text-sm text-[#888780]">Desde la gestión de turnos hasta el seguimiento de clientes. Un agente que se encarga, vos te dedicás a trabajar.</p></div>
+      </div>
+      
+            </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NOSOTROS -->
+<section id="nosotros" class="section py-16 sm:py-24 lg:py-32">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-8 sm:gap-16 items-start">
+      <!-- LEFT: Text + Testimonial -->
+      <div class="reveal">
+        <p class="text-[#9B5DE5] text-xs font-semibold tracking-[0.14em] uppercase mb-4">Nosotros</p>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight mb-6">Sabemos de IA</h2>
+        <p class="text-[#888780] leading-relaxed mb-6">No somos una consultora de traje — somos emprendedores de diferentes industrias que aprendieron a usar las mismas herramientas que los mejores developers del mundo y las pusieron al alcance de quien no puede pagarlas.</p>
+        <p class="text-[#888780] leading-relaxed mb-8">Automatizaciones, agentes autónomos, software que funciona. Todo pensado para pymes que no tienen tiempo.</p>
+        <div class="card p-8 relative" style="border-color:rgba(155,93,229,0.12);background:rgba(26,31,94,0.08)">
+          <div class="absolute -top-3 -right-3 w-10 h-10 rounded-xl bg-[#5B2D8E]/30 flex items-center justify-center text-lg">💜</div>
+          <p class="text-sm text-[#888780] leading-relaxed italic">"No te vamos a vender humo. Te mostramos cómo funciona, te lo adaptamos a tu negocio, y si no sirve no pagas."</p>
+          <p class="text-[#9B5DE5] text-xs mt-4 font-medium">— Germán Fabre, Founder.</p>
+        </div>
+      </div>
+      <!-- RIGHT: Flow diagram -->
+      <div class="reveal">
+        <div class="card p-6 relative overflow-hidden" style="border-color:rgba(155,93,229,0.08);background:rgba(13,13,13,0.4)">
+          <p class="text-[#9B5DE5] text-[10px] font-semibold tracking-[0.14em] uppercase mb-5">Cómo funciona</p>
+          <div class="flex flex-col items-center gap-0">
+            <div class="flex items-center gap-2 w-full">
+              <div class="w-10 h-10 rounded-xl bg-[#5B2D8E]/20 border border-[rgba(155,93,229,0.12)] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </div>
+              <div class="flex-1 h-8 flex items-center">
+                <div class="h-6 w-full rounded-lg bg-[rgba(155,93,229,0.06)] border border-[rgba(155,93,229,0.08)] flex items-center px-3">
+                  <span class="text-[10px] text-[#888780]">Webhook entrante (comprobante)</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex w-full pl-12">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B2D8E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </div>
+            <div class="flex items-center gap-2 w-full">
+              <div class="w-10 h-10 rounded-xl bg-[#5B2D8E]/20 border border-[rgba(155,93,229,0.12)] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              </div>
+              <div class="flex-1 h-8 flex items-center">
+                <div class="h-6 w-full rounded-lg bg-[rgba(155,93,229,0.06)] border border-[rgba(155,93,229,0.08)] flex items-center px-3">
+                  <span class="text-[10px] text-[#888780]">OCR + extraer datos</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex w-full pl-12">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B2D8E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </div>
+            <div class="flex items-center gap-2 w-full">
+              <div class="w-10 h-10 rounded-xl bg-[#5B2D8E]/20 border border-[rgba(155,93,229,0.12)] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="flex-1 h-8 flex items-center">
+                <div class="h-6 w-full rounded-lg bg-[rgba(155,93,229,0.06)] border border-[rgba(155,93,229,0.08)] flex items-center px-3">
+                  <span class="text-[10px] text-[#888780]">Validar + guardar en DB</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex w-full pl-12">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5B2D8E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="opacity-60"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </div>
+            <div class="flex items-center gap-2 w-full">
+              <div class="w-10 h-10 rounded-xl bg-[#2ECC71]/15 border border-[rgba(46,204,113,0.15)] flex items-center justify-center shrink-0">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2ECC71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <div class="flex-1 h-8 flex items-center">
+                <div class="h-6 w-full rounded-lg bg-[rgba(46,204,113,0.06)] border border-[rgba(46,204,113,0.12)] flex items-center px-3">
+                  <span class="text-[10px] text-[#2ECC71] font-medium">✅ Comprobante listo en sistema</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[rgba(155,93,229,0.06)] flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2ECC71]"></span>
+            <span class="text-[10px] text-[#888780] font-mono">Automatizado · 0 errores</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="section py-16 sm:py-24 lg:py-32" style="border-bottom:1px solid rgba(155,93,229,0.06)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center max-w-5xl mx-auto">
+      <!-- LEFT: Text -->
+      <div class="reveal">
+        <p class="text-[#9B5DE5] text-xs font-semibold tracking-[0.14em] uppercase mb-4">Contacto</p>
+        <h2 class="font-display font-extrabold text-4xl sm:text-5xl leading-tight mb-4">Hablemos</h2>
+        <p class="text-[#888780] leading-relaxed mb-8">Contanos qué necesitas y te armamos una propuesta sin compromiso.</p>
+        <div class="space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[rgba(155,93,229,0.08)] border border-[rgba(155,93,229,0.08)] flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <span class="text-sm text-[#888780]">San Juan, Argentina</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[rgba(155,93,229,0.08)] border border-[rgba(155,93,229,0.08)] flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7-10-7"/></svg>
+            </div>
+            <span class="text-sm text-[#888780]">hola@vib3.ar</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[rgba(155,93,229,0.08)] border border-[rgba(155,93,229,0.08)] flex items-center justify-center shrink-0">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9B5DE5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <span class="text-sm text-[#888780]">+54 9 264 000-0000</span>
+          </div>
+        </div>
+      </div>
+      <!-- RIGHT: Form -->
+      <div class="reveal" style="transition-delay:0.1s">
+        <form id="contact-form" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input type="text" name="name" placeholder="Nombre" required
+              class="w-full bg-[rgba(13,13,13,0.6)] border border-[rgba(155,93,229,0.08)] rounded-xl px-4 py-3 text-sm text-[#F4F4FF] placeholder-[#888780]/40 outline-none transition-all duration-200 focus:border-[rgba(155,93,229,0.3)] focus:bg-[rgba(13,13,13,0.8)]">
+            <input type="email" name="email" placeholder="Email" required
+              class="w-full bg-[rgba(13,13,13,0.6)] border border-[rgba(155,93,229,0.08)] rounded-xl px-4 py-3 text-sm text-[#F4F4FF] placeholder-[#888780]/40 outline-none transition-all duration-200 focus:border-[rgba(155,93,229,0.3)] focus:bg-[rgba(13,13,13,0.8)]">
+          </div>
+          <input type="tel" name="whatsapp" placeholder="WhatsApp (opcional)"
+            class="w-full bg-[rgba(13,13,13,0.6)] border border-[rgba(155,93,229,0.08)] rounded-xl px-4 py-3 text-sm text-[#F4F4FF] placeholder-[#888780]/40 outline-none transition-all duration-200 focus:border-[rgba(155,93,229,0.3)] focus:bg-[rgba(13,13,13,0.8)]">
+          <textarea rows="3" name="message" placeholder="Contanos qué necesitas automatizar..."
+            class="w-full bg-[rgba(13,13,13,0.6)] border border-[rgba(155,93,229,0.08)] rounded-xl px-4 py-3 text-sm text-[#F4F4FF] placeholder-[#888780]/40 outline-none transition-all duration-200 focus:border-[rgba(155,93,229,0.3)] focus:bg-[rgba(13,13,13,0.8)] resize-none"></textarea>
+          <button type="submit"
+            class="w-full py-3 rounded-xl text-sm font-medium text-[#F4F4FF] bg-gradient-to-r from-[#5B2D8E] to-[#9B5DE5] hover:shadow-[0_0_20px_rgba(155,93,229,0.25)] transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2">
+            Enviar mensaje
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section><!-- FOOTER -->
+<footer class="py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <a href="/" class="flex items-center gap-2">
+        <span style="font-family:Syne,sans-serif;font-weight:800;font-size:16px;color:#888780">VIB<span style="color:#9B5DE5">3</span></span>
+      </a>
+      <div class="flex items-center gap-6 text-xs text-[#888780]">
+        <a href="#servicios" class="hover:text-[#F4F4FF] transition-colors">Servicios</a>
+        <a href="#casos" class="hover:text-[#F4F4FF] transition-colors">Casos</a>
+        <a href="#nosotros" class="hover:text-[#F4F4FF] transition-colors">Nosotros</a>
+        <a href="#contacto" class="hover:text-[#F4F4FF] transition-colors">Contacto</a>
+      </div>
+    </div>
+    <div class="mt-6 pt-6 border-t border-[rgba(155,93,229,0.06)] text-center text-xs text-[#888780]">
+      IA que trabaja de verdad · © 2026 VIB3
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile menu
+document.getElementById('menu-btn').addEventListener('click',()=>{document.getElementById('mobile-menu').classList.toggle('hidden')});
+document.querySelectorAll('#mobile-menu a').forEach(a=>{a.addEventListener('click',()=>{document.getElementById('mobile-menu').classList.add('hidden')})});
+
+// Terminal demo animation
+(function(){
+  const lines = document.querySelectorAll('.line');
+  lines.forEach(line => {
+    const delay = parseFloat(line.dataset.delay) || 0;
+    setTimeout(() => { line.classList.remove('opacity-0'); line.classList.add('transition-all','duration-300'); line.style.opacity = '1'; }, delay * 1000);
+  });
+  // Restart animation every cycle
+  setInterval(() => {
+    lines.forEach(line => { line.classList.add('opacity-0'); line.style.opacity = '0'; });
+    lines.forEach(line => {
+      const delay = parseFloat(line.dataset.delay) || 0;
+      setTimeout(() => { line.classList.remove('opacity-0'); line.style.opacity = '1'; }, delay * 1000);
+    });
+  }, 16000);
+})();
+
+// Scroll reveal
+const observer=new IntersectionObserver((e)=>{e.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}})},{threshold:0.08});
+document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
+
+// Navbar border on scroll
+window.addEventListener('scroll',()=>{const n=document.querySelector('nav');const b=n.querySelector('.border-b');if(window.scrollY>50)b.style.borderColor='rgba(155,93,229,0.15)';else b.style.borderColor='rgba(155,93,229,0.08)'});
+
+// Contact form
+document.getElementById('contact-form').addEventListener('submit',async function(e){e.preventDefault();const b=this.querySelector('button[type="submit"]');const txt=b.innerHTML;const fd=new FormData(this);const name=fd.get('name')||'';const email=fd.get('email')||'';const whatsapp=fd.get('whatsapp')||'';const message=fd.get('message')||'';b.innerHTML='⏳ Enviando...';b.disabled=true;try{const r=await fetch('https://api.telegram.org/bot8763341707:AAFgGeuSjmi3GCUaWxpIC4lGBz31YpvtJT8/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:'1148345381',text:'📩 *Nuevo contacto VIB3*\n\n👤 Nombre: '+name+'\n📧 Email: '+email+'\n📱 WhatsApp: '+(whatsapp||'-')+'\n💬 Mensaje: '+message+'\n\n— vib3.ar',parse_mode:'Markdown'})});if(r.ok){b.innerHTML='✅ Enviado';this.reset();setTimeout(()=>{b.innerHTML=txt;b.disabled=false},3000)}else{b.innerHTML='❌ Error';setTimeout(()=>{b.innerHTML=txt;b.disabled=false},3000)}}catch(e){b.innerHTML='❌ Error';setTimeout(()=>{b.innerHTML=txt;b.disabled=false},3000)}});
+
+// PARTICLES — Neural network style
+(()=>{
+const c=document.getElementById('particles');
+const ctx=c.getContext('2d');
+let W,H,nodes=[],mouseX=-1e4,mouseY=-1e4;
+const MAX=45,CONN=150;
+function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;c.style.height=H+'px'}
+resize();window.addEventListener('resize',resize);
+class N{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.4;this.vy=(Math.random()-.5)*.4;this.r=1+Math.random()*1.8}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<-30)this.x=W+30;if(this.x>W+30)this.x=-30;if(this.y<-30)this.y=H+30;if(this.y>H+30)this.y=-30;const dx=this.x-mouseX,dy=this.y-mouseY,dist=Math.sqrt(dx*dx+dy*dy);if(dist<180&&dist>0){const f=(180-dist)/180;this.x+=(dx/dist)*f*6;this.y+=(dy/dist)*f*6}}}
+for(let i=0;i<MAX;i++)nodes.push(new N());
+window.addEventListener('mousemove',e=>{mouseX=e.clientX;mouseY=e.clientY});
+window.addEventListener('touchmove',e=>{const t=e.touches[0];mouseX=t.clientX;mouseY=t.clientY},{passive:true});
+window.addEventListener('touchend',()=>{mouseX=-1e4;mouseY=-1e4});
+function anim(){ctx.clearRect(0,0,W,H);for(let i=0;i<nodes.length;i++){for(let j=i+1;j<nodes.length;j++){const dx=nodes[i].x-nodes[j].x,dy=nodes[i].y-nodes[j].y,dist=Math.sqrt(dx*dx+dy*dy);if(dist<CONN){const a=(1-dist/CONN)*.25;ctx.beginPath();ctx.moveTo(nodes[i].x,nodes[i].y);ctx.lineTo(nodes[j].x,nodes[j].y);ctx.strokeStyle=`rgba(155,93,229,${a})`;ctx.lineWidth=.5;ctx.stroke()}}}
+for(const n of nodes){n.update();const g=ctx.createRadialGradient(n.x,n.y,0,n.x,n.y,n.r*5);g.addColorStop(0,'rgba(155,93,229,0.2)');g.addColorStop(1,'rgba(155,93,229,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(n.x,n.y,n.r*5,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(155,93,229,0.5)';ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,Math.PI*2);ctx.fill()}
+requestAnimationFrame(anim)}
+anim()})();
+</script>
+</body>
+</html>
